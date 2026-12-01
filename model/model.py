@@ -6,7 +6,7 @@ class Model:
     def __init__(self):
         self._nodes = None # lista dei nodi (oggetti di tipo Filiale)
         self._edges = None #lista degli edges tra le filiali (oggetti di tipo Collegamento)
-        self.G = nx.Graph()
+        self.G = None
 
         # creo due dizionari per semplicità di accesso ai nodi (filiali) e ai collegamenti tra nodi
         self.dizionario_filiali = {}  # key: id_filiale, value: il corrisp oggetto di tipo Filiale
@@ -17,19 +17,20 @@ class Model:
         Costruisce il grafo (self.G) inserendo tutte le Filiali (i nodi) presenti e filtrando i Collegamenti con
         importo medio per bonifico >= threshold (euro)
         """
-        self.G.clear()
+        self.G = nx.Graph()
 
         # se ho già letto i nodi (filiali) dal db evito di rifare l'operazione
         if self._nodes is None:
             self._nodes = DAO.read_all_filiali()
-
-        for n in self._nodes:
-            # popolo il dizionario di filiali e il grafo
-            self.dizionario_filiali[n.id] = n
-            self.G.add_node(n)
+            for n in self._nodes:
+                # popolo il dizionario di filiali e il grafo
+                self.dizionario_filiali[n.id] = n
+                self.G.add_node(n)
 
         # popolo self.dizionario_edges (e la lista di edges) con tutti i collegamenti tra filiali
-        self.get_collegamenti()
+        # (se non già fatto)
+        if self._edges is None:
+            self.get_collegamenti()
 
         for (id_f1, id_f2) in self.dizionario_edges:
             # calcolo l'importo medio relativo al collegamento tra quella coppia di filiali

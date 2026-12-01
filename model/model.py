@@ -23,9 +23,10 @@ class Model:
         if self._nodes is None:
             self._nodes = DAO.read_all_filiali()
             for n in self._nodes:
-                # popolo il dizionario di filiali e il grafo
+                # popolo il dizionario di filiali
                 self.dizionario_filiali[n.id] = n
-                self.G.add_node(n)
+
+        self.G.add_nodes_from(self._nodes) # popolo il grafo coi nodi (lista di autori)
 
         # popolo self.dizionario_edges (e la lista di edges) con tutti i collegamenti tra filiali
         # (se non già fatto)
@@ -40,6 +41,7 @@ class Model:
                 (f1, f2) = (self.dizionario_filiali[id_f1], self.dizionario_filiali[id_f2])
                 self.G.add_edge(f1, f2, peso = importo_medio)
 
+        print(self.G)
 
     # Funzione che popola il self.dizionario_edges e la lista self._edges
     def get_collegamenti(self):
